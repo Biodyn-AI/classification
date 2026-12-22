@@ -52,7 +52,7 @@ def replay(work):
 
     # Keep only the archived threshold diagnostic, which is an input to its summary.
     # A missing output must fail even when the checkout includes the reference CSV.
-    for folder in (many, paa):
+    for folder in (many, paa, paa / "experiment"):
         for table in folder.glob("*.csv"):
             if table.name != "operating.csv":
                 table.unlink()
@@ -64,9 +64,10 @@ def replay(work):
     run(many, "savings_results.py", *sorted(f.name for f in many.glob("save_*.npz")))
     run(many, "cpu_choices.py", "report")
     run(many, "open_summary.py")
-    for script in ("budgets.py", "pool_risk.py", "evidence.py", "plots.py"):
+    for script in ("budgets.py", "pool_risk.py", "evidence.py", "robustness.py",
+                   "review_analysis.py", "experiment/overlap.py", "plots.py"):
         run(paa, script)
-    for folder in (many, paa):
+    for folder in (many, paa, paa / "experiment"):
         original = STUDY / folder.relative_to(work)
         check_tables(folder, original)
         target = OUTPUT / folder.name

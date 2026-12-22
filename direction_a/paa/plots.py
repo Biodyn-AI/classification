@@ -57,14 +57,14 @@ def components():
 
 def budgets():
     frame=pd.read_csv('allocation.csv')
-    order=['main20','hard20','prior20']
+    order=['prior20','main20','hard20']
     fig,ax=plt.subplots(figsize=(width,2.45))
     fig.subplots_adjust(left=.29,right=.985,bottom=.23,top=.80)
     for i,(b,symbol,color) in enumerate([(25,'o',blue),(30,'s',rust)]):
         cell=frame[(frame.b==b)&(frame.random_b==40)].set_index('stage').loc[order]
         ax.errorbar(100*cell.gain,np.arange(3)+.21*(i-.5),xerr=100*(cell.gain_high-cell.gain),
                     fmt=symbol,markersize=4,color=color,capsize=3,lw=1.2,label=f'{b} selected')
-    ax.set(yticks=np.arange(3),yticklabels=['Five datasets','Similar classes','Earlier datasets'],
+    ax.set(yticks=np.arange(3),yticklabels=['Follow-up (4)','Width choice (5)','Similar classes'],
            ylim=(2.51,-.5),xlim=(-1.4,4.7),xlabel='Gain over 40 random labels (points)')
     ax.axvline(0,color=gray,lw=.8)
     ax.grid(axis='x',color='#dfe3e6',lw=.5)

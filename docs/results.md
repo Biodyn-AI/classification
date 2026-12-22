@@ -1,6 +1,6 @@
 # From the article to the evidence
 
-Read the [data dictionary](data.md) for array axes and metric definitions. The [CPU workflow](reproduction.md) writes fresh copies of the tables to `build/paa/` and `build/many/`. All linked tables here are the archived reference values.
+Read the [data dictionary](data.md) for array axes and metric definitions. The [CPU workflow](reproduction.md) writes fresh copies of the tables to `build/paa/`, `build/many/` and `build/experiment/`. All linked tables here are the archived reference values.
 
 ## Main article
 
@@ -27,11 +27,16 @@ Read the [data dictionary](data.md) for array axes and metric definitions. The [
 | Table S5 | Per-split `oscr` in [standard.csv](../direction_a/paa/standard.csv) and [fold.csv](../direction_a/paa/fold.csv). |
 | CPU timing | [Script](../direction_a/paa/timing.py) and [observed times](../direction_a/paa/timing.txt). Runtime depends on hardware. |
 | Earlier theory, Tables S6–S7 and transfer studies | [Research record](../direction_a/paa/lineage.md) including the executable paired masking comparison and [historical file list](../direction_a/paa/history_files.txt). |
+| Table S8 and sampling checks | [Robustness estimates](../direction_a/paa/robustness.csv) and [code](../direction_a/paa/robustness.py) for graph versus residual with three matched seeds, graph versus mixture, group resampling and omitting datasets. |
+| Table S9 and CIFAR sensitivity | [Similarity checks](../direction_a/paa/experiment/overlap.csv) for four draw cutoffs, cross-split mutual nearest neighbors and open-set results omitting either CIFAR benchmark. |
+| Table S10 | [Selection contrasts](../direction_a/paa/robustness.csv) for residual and mixture gains, their paired difference and sensitivity to the training match. |
+| Table S11 | [Within-class permutations](../direction_a/paa/within.csv) separate the effect of the chosen examples from the remainder at the same or different budgets. Use all draws. |
+| Table S12 | [Redrawn class groups](../direction_a/paa/repeats.csv) report each new partition separately. [Follow-up design](../direction_a/paa/experiment/review_plan.md) and [analysis](../direction_a/paa/review_analysis.py) describe both checks. |
 
 ## Interpretation
 
 The primary result averages 1,856 draws within 58 disjoint class groups across five fixed datasets. Draws reuse queries within groups. The analysis treats groups as sampling units and weights the five datasets equally. The improvement of 1.18 percentage points has a paired 95% interval of 1.05 to 1.30. The graph-only ablation gains about 0.07 points over the fixed ensemble and detects fewer unrepresented examples.
 
-The acquisition result changes both the annotation count and the examples acquired. Its 3.13-point difference has a paired 95% interval of 2.77 to 3.49. The result is exploratory and applies to the tested budgets. [The follow-up plan](../direction_a/incomplete/many/savings_plan.md) describes the choice of kernel width.
+The [budget plan](../direction_a/incomplete/many/savings_plan.md) distinguishes the five datasets used to choose the kernel width from four previously studied datasets where only the random-label outcomes were known. Thirty selected labels beat forty random labels by 3.91 points [3.40, 4.43] on the latter four and by 3.13 points [2.77, 3.49] on the former five. This exploratory comparison changes the budget and the examples. The within-class permutation check uses hidden labels to preserve all class counts. On the four follow-up datasets the mixture obtained 65.66% on the selected 30, 62.69% after within-class replacement and 61.74% on 40 random labels. These contrasts use unrounded scores. The within-class control cannot be used for acquisition.
 
 The open-set metrics measure recognition and rejection. Correctly rejecting an example can earn full detection credit even when the learner cannot determine its exact ID. Repeated episodes on fixed image splits describe Monte Carlo uncertainty within those splits. They do not measure transfer to new datasets.

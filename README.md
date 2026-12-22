@@ -32,19 +32,20 @@ python scripts/reproduce.py --verify-only
 python scripts/reproduce.py
 ~~~
 
-The first command checks the SHA-256 manifest with the Python standard library. The second runs the checks again, executes 51 tests, regenerates 21 CSV tables, compares the results with the archived values and draws the three paper figures. It uses a temporary copy and writes outputs to `build/`. To verify the main accuracy estimate with just NumPy, see the [short calculation](docs/data.md#read-the-primary-result).
+The first command checks the SHA-256 manifest with the Python standard library. The second runs the checks again, executes 62 tests, regenerates 25 CSV tables, compares the results with the archived values and draws the three paper figures. It uses a temporary copy and writes outputs to `build/`. To verify the main accuracy estimate with just NumPy, see the [short calculation](docs/data.md#read-the-primary-result).
 
 ## What the experiments found
 
 | Comparison | Fixed classifier or acquisition rule | Reference | Difference |
 |---|---:|---:|---:|
 | Same 20 labels, 20 classes | Graph and pair ensemble 43.05% | Matched residual ensemble 41.87% | +1.18 points |
-| Same classifier, 20 classes | 30 selected labels 60.12% | 40 random labels 56.99% | +3.13 points |
+| Four follow-up datasets | 30 selected labels 65.66% | 40 random labels 61.74% | +3.91 points |
+| Five datasets used to choose kernel width | 30 selected labels 60.12% | 40 random labels 56.99% | +3.13 points |
 | Same five labels, five classes | Variable-class model 68.07% | Five-class specialist 68.76% | −0.68 points |
 
 ![Paired differences in balanced accuracy across five class counts and three acquisition panels. The variable-class model loses at five classes. Thirty selected labels outperform forty random labels on average in each panel.](direction_a/incomplete/many/effects.png)
 
-Differences use unrounded scores. The classifier comparison conditions on incomplete coverage. The acquisition comparison retains all draws, including complete coverage. The kernel width was chosen after an exploratory comparison. Thirty selected labels beat forty random labels on average across the five main datasets, with exceptions on individual tasks. An ablation using only the graph branch achieved 43.11% at twenty classes. See the [full results and limits](docs/results.md).
+Differences use unrounded scores. The classifier comparison conditions on incomplete coverage. The acquisition comparison retains all draws, including complete coverage. We fixed the kernel width after comparing three choices on the five main datasets. The four follow-up datasets had known random-label scores and previously unexamined selection outcomes. The residual classifier gained 4.22 points from selection there. Replacing the 30 selected examples with random examples from the same classes, preserving every count, reduced the mixture’s accuracy by 2.97 points. This [diagnostic](direction_a/paa/within.csv) uses hidden pool labels and cannot be deployed. At equal annotation budgets the graph branch alone had the highest average accuracy of the proposed variants in all ten main settings. The fixed mixture detected more unfamiliar queries in eight. See the [full results and limits](docs/results.md).
 
 ## Where to start
 

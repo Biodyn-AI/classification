@@ -14,7 +14,7 @@ Use Python 3.11 in a virtual environment. From the repository root, install the 
 python scripts/reproduce.py
 ~~~
 
-The [runner](../scripts/reproduce.py) checks the study manifest, runs 51 tests, regenerates 14 original comparison tables and 7 article tables in a temporary directory, and compares them with the archived values. It requires the same row order, text and missing values and allows absolute numeric differences of at most 0.00000002. It writes the verified CSVs to `build/many/` and `build/paa/` and the three article figures as PDF and EPS to `build/figures/`. The plot files may differ in fonts and creation dates. The runner does not update the archived results. See [the results index](results.md) for what each output measures.
+The [runner](../scripts/reproduce.py) checks the study manifest, runs 62 tests, regenerates 14 original comparison tables and 11 additional article tables in a temporary directory, and compares them with the archived values. It requires the same row order, text and missing values and allows absolute numeric differences of at most 0.00000002. It writes the verified CSVs to `build/many/`, `build/paa/` and `build/experiment/` and the three article figures as PDF and EPS to `build/figures/`. The plot files may differ in fonts and creation dates. The runner does not update the archived results. See [the results index](results.md) for what each output measures.
 
 The input `operating.csv` contains an earlier diagnostic computed using test answers. The runner aggregates it. Regenerating this input, drawing new episodes and fitting new models require the separate GPU setup. The timing benchmark depends on local hardware and is optional. Historical notes are included for context. Two original analysis scripts in the selection study illustrate the earlier protocol. In particular, `sparse/incomplete.py` depends on older training code outside this release. Use the self-contained calculation in the historical record to check the seven-domain comparison.
 
@@ -41,6 +41,9 @@ PYTHONPATH=../incomplete/many python -B -m pytest -q -p no:cacheprovider experim
 python -B budgets.py
 python -B pool_risk.py
 python -B evidence.py
+python -B robustness.py
+python -B review_analysis.py
+python -B experiment/overlap.py
 mkdir -p figures
 python -B plots.py
 PYTHONPATH=../incomplete/many python -B timing.py
@@ -149,3 +152,34 @@ python -u stability.py
 ~~~
 
 The extension runner computes the standard open-set episodes, source calibration, fixed-label predictions and matched five-fold episodes. Its first step checks all nine input hashes. Copying the stability code after the run preserves the original list of locked Python files. Use the archived `outputs.sha256` and `stability.sha256` beside the original results to compare recorded digests. CUDA kernels, software revisions and tie handling may affect a fresh run. The GPU working directory contains private external inputs and should remain separate from any redistributable archive.
+
+## Repeat the count and partition controls
+
+This optional run uses the five main and four earlier target feature archives with the original acquisition orders and weights. The [plan](../direction_a/paa/experiment/review_plan.md) was written after the original results were known. The [input checksums](../direction_a/paa/experiment/review_inputs.sha256) include the code, plan, heads, orders and nine external archives. Start from the repository root in Bash with `CACHE` set to the external directory holding the nine archives. The run used Python 3.11.11, NumPy 2.1.2 and PyTorch 2.8.0.dev20250319+cu128 on an NVIDIA A40. No retraining is required.
+
+~~~bash
+set -eo pipefail
+export SOURCE="$PWD/direction_a"
+export MANY="$SOURCE/incomplete/many" EXTRA="$SOURCE/paa/experiment"
+WORK=$(mktemp -d)
+while read -r hash file; do
+    for folder in "$EXTRA" "$MANY" "$SOURCE/incomplete" "${CACHE:?Set CACHE to the feature directory}"; do
+        if test -f "$folder/$file"; then
+            cp "$folder/$file" "$WORK/"
+            break
+        fi
+    done
+done < "$EXTRA/review_inputs.sha256"
+cd "$WORK"
+sha256sum -c "$EXTRA/review_inputs.sha256"
+python -u review.py
+sha256sum -c "$EXTRA/review_outputs.sha256"
+~~~
+
+The two output checksums identify the archived files. Different PyTorch builds and GPUs may give slightly different scores. To compare new results, copy `within.npz` and `repeats.npz` into `direction_a/paa/experiment/` in a disposable checkout, then run `python direction_a/paa/review_analysis.py` from that checkout's root. The `rerun_` columns compare predictions for the original selected rows to the separate savings experiment. Leave the external features in the private working directory.
+
+The feature similarity diagnostic requires the five main archives and the CIFAR-FS and FC100 archives. In a separate disposable checkout, from the repository root with `CACHE` set to their directory, run the following command. This replaces the compact archive and summary in that copy. The ordinary CPU workflow reads the compact archive without extracting features.
+
+~~~bash
+PYTHONPATH=direction_a/incomplete/many python -B direction_a/paa/experiment/overlap.py --extract "$CACHE"
+~~~
