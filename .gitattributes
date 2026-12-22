@@ -1,0 +1,5 @@
+# Preserve byte-for-byte evidence, including CSV line endings.
+* -text
+*.npz binary
+*.pt binary
+*.png binary

@@ -1,0 +1,19 @@
+# Local runs and environments
+/build/
+/data/
+/.venv/
+/.cache/
+.env
+.env.*
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+._*
+*.log
+# Raw inputs and new checkpoints should stay outside the release.
+*.parquet
+*.safetensors
+*.pth
+*.pt
+*.npz

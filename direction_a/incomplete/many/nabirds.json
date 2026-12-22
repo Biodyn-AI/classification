@@ -1,0 +1,13 @@
+{
+  "torch": "2.4.1+cu124",
+  "torchvision": "0.19.1+cu124",
+  "device": "NVIDIA GeForce RTX 4090",
+  "model": "ViT_B_16_Weights.IMAGENET1K_V1",
+  "shape": [
+    29827,
+    768
+  ],
+  "labels": 456,
+  "ntest": 8215,
+  "sha256": "317d6ebc02b59a098d89c7628b75b8cf2427b097108fdd9693bc95720f14eecc"
+}

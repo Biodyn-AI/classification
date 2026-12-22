@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Please cite this software and record the tag or commit used for your analysis."
+title: "Few-shot classification under incomplete class coverage"
+type: software
+authors:
+  - family-names: Kendiukhov
+    given-names: Ihor
+repository-code: "https://github.com/Biodyn-AI/classification"
+version: "1.0.0"
+keywords:
+  - few-shot learning
+  - incomplete class coverage
+  - active learning
+  - open-set recognition

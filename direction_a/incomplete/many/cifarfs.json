@@ -1,0 +1,13 @@
+{
+  "torch": "2.4.1+cu124",
+  "torchvision": "0.19.1+cu124",
+  "device": "NVIDIA GeForce RTX 4090",
+  "model": "facebook/dinov2-base f9e44c814b77203eaa57a6bdbbd535f21ede1415",
+  "shape": [
+    12000,
+    768
+  ],
+  "labels": 20,
+  "ntest": 4800,
+  "sha256": "0712daee3392a566ca4be01f5662adc72603d7e14809ef73a2593fac003f3d2d"
+}

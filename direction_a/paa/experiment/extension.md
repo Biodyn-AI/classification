@@ -1,0 +1,7 @@
+# Additional comparisons for the journal paper
+
+The earlier 20-class and asymmetrical open-set experiments have been inspected. This is a retrospective extension on the same features and frozen classifiers. No new scores are available at this point. Use all arms regardless of ordering.
+
+* Replay the exact 20-label, 20-class panels with ROLE and class-level attention pooling from MIV using only the available global vectors (CAP). Calibrate by six missing-count buckets on 720 historical tasks. Preserve the earlier primary, its +0.1 decision and the two earlier protocols.
+* On CIFAR-FS, FC100 and miniImageNet test embeddings run 600 fresh permutations per dataset, five represented, five unknown classes, one and five support rows per represented class, 15 query rows per class. Sample from the entire deduplicated test split without replacement within task. Each method may use the complete unlabeled query batch. Apply existing neural heads to unpaid pool states, masking self-links. Zero the diagonal similarity for the residual comparator. Report supported-ID accuracy, novelty AUROC and OSCR without fitting thresholds.
+* Replay the earlier 640 ten-known/ten-novel tasks per dataset with identical shuffled five-fold access for every method. Each receives only the support and 80 unpaid rows to predict the other 20. No per-dataset changes or checkpoint selection. All open-set results are descriptive on these fixed backbones. Monte Carlo uncertainties, if reported, describe conditional sampling only.

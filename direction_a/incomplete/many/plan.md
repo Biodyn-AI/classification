@@ -1,0 +1,19 @@
+# Variable class counts, evaluation plan
+
+This local record follows the source training and data pipeline smoke checks, including source losses and cache counts. The new evaluation scores are unobserved. Archive code, weights and the plan before evaluating. No external registry or external timestamp.
+
+## Primary experiment
+
+A task has twenty arbitrary class IDs. Uniformly sample a pool of 120 examples without replacement from the candidate rows of five separate new datasets, one dataset per episode. A random prefix of 20 labels is available. Condition on at least one class missing in the prefix. Allow even entire classes to be absent in the pool. Use 32 draws per disjoint class group. Score ten query examples per class in isolation, uniformly drawn once for each group on the held-out side, with fractional credit for tied predictions. Average over eligible draws within a dataset and over the five datasets equally. Use paired ratio estimates and class-group clustered 95% intervals exactly as in the previous study. All class groups, partitions, encoders, training seeds and domains are fixed.
+
+New domains are NABirds, ImageNet-A, Tiny ImageNet, patent abstracts and product titles. Product classes are exact category sets. These are custom fixed-ID episodes constructed from public datasets. The visual backbone may have seen ImageNet examples or closely related categories. Report performance excluding the two ImageNet-derived sets as a sensitivity check.
+
+Use the wide three-graph plus three-pair mean logits with a 0.1 increase per missing name, following the prior decision. Train on 32,304 historical rows and from 5 through 30 classes. Compare against (i) the five-way winner extended to variable dimensions without retraining, including offset adjustments, (ii) three and six network residual readouts retrained on the same variable-way episodes, (iii) an analogous three-network readout on the short bank, and (iv) calibrated EOL, OSLO, OSTIM, LaplacianShot, centroid, k-nearest distances, ridge, kernel ridge, logistic regression and soft clustering. Include detector swaps that use the six-network residual ranking. Competitors may output any ID. Also report ablations of the new method, including the 7,200-row version trained only with 5 through 15 classes.
+
+The accuracy goal is a positive paired lower bound against every competitor pooled, and ideally a gap of at least one point over the best pooled accuracy. Test for positive gains in both detection of any missing class and the correct identification of missing class IDs against the previous classifier with its original +0.1 rule and the matched six-network readout with +0.1. Report false alarms, alternative thresholds and any tradeoffs, including rivals with better recall. The two recall goals and accuracy goal are separate. Do not select the model from evaluation outcomes.
+
+## Secondary tests
+
+* Score 10, 30 and 50 classes using 120 candidates. Also score spending twice as many labels as classes. Fifty classes tests extrapolation beyond training. Include 5 classes with 60 candidates for context. Recalculate 20-way tasks by grouping classes with similar candidate-side means. Do not use any test features to select similar classes.
+* Use 20-way tasks on three additional few-shot test splits with a different frozen image encoder, DINOv2. Test incomplete labels, one and five balanced labels per class with no unlabeled pool, and balanced labels with additional unlabeled candidates. Only 20 classes are available per dataset, so these are descriptive stress tests. No claims of reproducing official leaderboard numbers.
+* Repeat on previously explored datasets for further context. Keep that evidence separate. Where possible, check the matched decision at the same false alarm rate. Unknown names remain exchangeable. No matching between inferred clusters and test labels.
